@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 📥 Repoyu klonla
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 🔑 VSCE_PAT kontrolü
         if: ${{ inputs.method == 'pat' }}
