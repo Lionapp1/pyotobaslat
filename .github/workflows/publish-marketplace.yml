@@ -1,0 +1,52 @@
+name: 🚀 Marketplace'te Yayınla (manuel)
+
+# Bu iş akışı yalnızca elle tetiklenir.
+# Gereken secret: VSCE_PAT
+#   Marketplace > Lionapp1 > Extensions > pyotobaslat > Manage > Personal Access Token
+#   Repo Settings > Secrets and variables > Actions altına "VSCE_PAT" olarak ekleyin.
+on:
+  workflow_dispatch:
+    inputs:
+      pre_release:
+        description: "Önizleme (pre-release) olarak yayınla"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: VSIX derle ve Marketplace'e yayınla
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Repoyu klonla
+        uses: actions/checkout@v4
+
+      - name: 🔑 VSCE_PAT kontrolü
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          if [ -z "$VSCE_PAT" ]; then
+            echo "::error::VSCE_PAT secret bulunamadı. Repo Settings > Secrets and variables > Actions altından ekleyin."
+            exit 1
+          fi
+
+      - name: 🟢 Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: 📦 Bağımlılıkları kur ve test et
+        run: |
+          npm ci
+          npm test
+
+      - name: 🚀 Marketplace'e yayınla
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          ARGS=""
+          if [ "${{ inputs.pre_release }}" = "true" ]; then ARGS="--pre-release"; fi
+          npx --yes @vscode/vsce publish $ARGS --pat "$VSCE_PAT"

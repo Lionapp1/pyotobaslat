@@ -1,0 +1,49 @@
+name: 🌐 Open VSX'te Yayınla (manuel)
+
+# Cursor / VSCodium / Windsurf gibi editörler Microsoft Marketplace'i kullanamaz;
+# bunlar Open VSX registry'sinden eklenti kurar. Bu akış oraya yayınlar.
+# Gereken secret: OVSX_PAT
+#   https://open-vsx.org/user-settings/tokens adresinden GitHub hesabınızla
+#   giriş yapıp token oluşturun, sonra Repo Settings > Secrets altından ekleyin.
+# Not: "Lionapp1" namespace'i ilk yayında otomatik oluşturulur / sahiplenilir.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: VSIX derle ve Open VSX'e yayınla
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Repoyu klonla
+        uses: actions/checkout@v4
+
+      - name: 🔑 OVSX_PAT kontrolü
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          if [ -z "$OVSX_PAT" ]; then
+            echo "::error::OVSX_PAT secret bulunamadı. https://open-vsx.org/user-settings/tokens adresinden token oluşturup ekleyin."
+            exit 1
+          fi
+
+      - name: 🟢 Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: 📦 Bağımlılıkları kur ve test et
+        run: |
+          npm ci
+          npm test
+
+      - name: 📦 VSIX paketle
+        run: npm run vsix
+
+      - name: 🌐 Open VSX'e yayınla
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: npx --yes ovsx publish *.vsix -p "$OVSX_PAT"

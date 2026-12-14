@@ -1,7 +1,7 @@
 {
   "name": "pyotobaslat",
   "displayName": "PyOtoBaşlat - Türkçe Python Sihirbazı",
-  "description": "Python projelerini tek tuşla kurar, sanal ortamı hazırlar, eksik bağımlılıkları .venv içinde onarır ve güvenli kod düzeltmeleri uygular.",
+  "description": "Python projelerini tek tuşla kurar: .venv oluşturur, Django/Flask/FastAPI/Streamlit çalıştırır, eksik bağımlılıkları onarır, güvenli düzeltme ve sağlık raporu sunar.",
   "version": "2.1.14",
   "publisher": "Lionapp1",
   "license": "MIT",
@@ -9,6 +9,14 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/Lionapp1/pyotobaslat"
+  },
+  "homepage": "https://marketplace.visualstudio.com/items?itemName=Lionapp1.pyotobaslat",
+  "bugs": {
+    "url": "https://github.com/Lionapp1/pyotobaslat/issues"
+  },
+  "galleryBanner": {
+    "color": "#0B1220",
+    "theme": "dark"
   },
   "engines": {
     "vscode": "^1.85.0"
@@ -21,13 +29,30 @@
   ],
   "keywords": [
     "python",
+    "turkce",
     "turkish",
     "venv",
-    "auto-fix",
-    "self-healing",
+    "virtual-environment",
+    "sanal-ortam",
     "django",
     "flask",
-    "fastapi"
+    "fastapi",
+    "streamlit",
+    "pip",
+    "requirements",
+    "python-runner",
+    "auto-fix",
+    "self-healing",
+    "ruff",
+    "pylint",
+    "pytest",
+    "linting",
+    "testing",
+    "security-scan",
+    "güvenlik",
+    "bağımlılık",
+    "otomatik-kurulum",
+    "project-doctor"
   ],
   "activationEvents": [
     "onLanguage:python"

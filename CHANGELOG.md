@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Görünürlük / yayınlama
+- README yenilendi: hero + "Nasıl çalışır?" tanıtım görselleri, Marketplace rozetleri (sürüm/indirme/puan), hızlı başlangıç, VSIX kurulumu (Cursor/VSCodium), SSS ve kısa İngilizce özet.
+- `package.json`: genişletilmiş arama anahtar kelimeleri, `homepage`/`bugs` alanları ve koyu `galleryBanner`.
+- GitHub repo açıklaması ve topic'leri dolduruldu (arama görünürlüğü).
+- Manuel yayın akışları eklendi: `.github/workflows/publish-marketplace.yml` (VSCE_PAT) ve `publish-openvsx.yml` (OVSX_PAT).
+- `CONTRIBUTING.md` ve `SECURITY.md` eklendi; sahip için yayınlama kontrol listesi: `docs/YAYINLAMA.md`.
+
 ### Düzeltmeler
 - Kullanılmayan 1300 satırlık eski `extension.ts` kaldırıldı; tek extension giriş noktası kaldı.
 - `collectPythonFiles` artık atlanan dizinlerde `break` yerine `continue` kullanıyor; tarama yarım kalmıyor.
