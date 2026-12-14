@@ -2,7 +2,7 @@
   "name": "pyotobaslat",
   "displayName": "PyOtoBaşlat - Türkçe Python Sihirbazı",
   "description": "Python projelerini tek tuşla kurar: .venv oluşturur, Django/Flask/FastAPI/Streamlit çalıştırır, eksik bağımlılıkları onarır, güvenli düzeltme ve sağlık raporu sunar.",
-  "version": "2.1.17",
+  "version": "2.1.18",
   "publisher": "Lionapp1",
   "license": "MIT",
   "icon": "icon.png",
