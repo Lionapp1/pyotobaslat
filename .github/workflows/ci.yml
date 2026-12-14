@@ -147,3 +147,109 @@ jobs:
             ### Başlangıç
             Python dosyası açıkken **`Ctrl+Alt+R`**: `.venv` oluşur, bağımlılıklar kurulur, proje çalışır.
           files: "*.vsix"
+
+  # Yeni sürüm Marketplace'e otomatik yayınlanır; kullanıcıların VS Code'u
+  # eklentiyi kendiliğinden günceller. Kurulum (bir kez):
+  #  - OIDC (önerilen): Yayıncı sayfasında Trusted Publishing politikası
+  #    (repo Lionapp1/pyotobaslat, workflow ci.yml) + repo değişkeni
+  #    MARKETPLACE_OIDC_ENABLED=true
+  #  - PAT: VSCE_PAT secret'ı eklemek yeterlidir.
+  # İkisi de yoksa iş yeşil şekilde "yapılandırılmadı" notuyla atlanır.
+  publish-marketplace:
+    name: 🚀 Marketplace'e otomatik yayınla
+    needs: release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: 📥 Güncel main'i klonla (sürüm artışı sonrası)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 🔎 Yayın yapılandırması
+        id: cfg
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          OIDC_ENABLED: ${{ vars.MARKETPLACE_OIDC_ENABLED }}
+        run: |
+          if [ "$OIDC_ENABLED" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "method=oidc" >> "$GITHUB_OUTPUT"
+          elif [ -n "$VSCE_PAT" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "method=pat" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Otomatik Marketplace yayını yapılandırılmadı (VSCE_PAT secret veya MARKETPLACE_OIDC_ENABLED=true gerekli). Bu sürüm yalnızca GitHub Release olarak yayınlandı; bkz. docs/YAYINLAMA.md"
+          fi
+
+      - name: 🟢 Node.js kur
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: 📦 Derle
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
+        run: |
+          npm ci
+          npm run compile
+
+      - name: 🚀 Marketplace'e yayınla (OIDC)
+        if: ${{ steps.cfg.outputs.enabled == 'true' && steps.cfg.outputs.method == 'oidc' }}
+        run: npx --yes @vscode/vsce publish --oidc
+
+      - name: 🚀 Marketplace'e yayınla (PAT)
+        if: ${{ steps.cfg.outputs.enabled == 'true' && steps.cfg.outputs.method == 'pat' }}
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: npx --yes @vscode/vsce publish --pat "$VSCE_PAT"
+
+  # Aynı şekilde Open VSX'e otomatik yayın (OVSX_PAT secret'ı varsa).
+  publish-openvsx:
+    name: 🌐 Open VSX'e otomatik yayınla
+    needs: release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: 📥 Güncel main'i klonla (sürüm artışı sonrası)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 🔎 Yayın yapılandırması
+        id: cfg
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          if [ -n "$OVSX_PAT" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Otomatik Open VSX yayını yapılandırılmadı (OVSX_PAT secret gerekli). Bu adım atlandı."
+          fi
+
+      - name: 🟢 Node.js kur
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: 📦 VSIX paketle
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
+        run: |
+          npm ci
+          npm run vsix
+
+      - name: 🌐 Open VSX'e yayınla
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: npx --yes ovsx publish *.vsix -p "$OVSX_PAT"

@@ -23,7 +23,26 @@ GitHub'ın bu ayarı API ile değiştirilemez; web arayüzünden yüklenir:
 
 Kontrol: `gh repo view Lionapp1/pyotobaslat --json usesCustomOpenGraphImage,openGraphImageUrl`
 
-### 2. Marketplace güncellemesi
+### 2. Otomatik yayın kurulumu (bir kez) — kullanıcılar kendiliğinden güncellensin
+
+Yeni sürümler CI'da otomatik Marketplace'e yayınlanırsa, kullanıcıların
+VS Code'u eklentiyi kendiliğinden günceller (`extensions.autoUpdate` varsayılanı açık).
+Bunun için **bir kez** şunlardan birini yapın:
+
+**Seçenek 1 — OIDC / Trusted Publishing (önerilen, token saklanmaz):**
+1. Marketplace yayıncı sayfasında **Lionapp1 → Trusted Publishing** politikası oluşturun:
+   repository `Lionapp1/pyotobaslat`, workflow file **`ci.yml`**, environment boş.
+2. GitHub repo **Settings → Secrets and variables → Actions → Variables** altına
+   `MARKETPLACE_OIDC_ENABLED` = `true` ekleyin.
+
+**Seçenek 2 — PAT:** `VSCE_PAT` secret'ını eklemek yeterlidir (aşağıdaki adım 3'teki gibi).
+Otomatik iş, secret varsa kendiliğinden devreye girer.
+
+Kurulum yoksa otomatik işler yeşil şekilde "yapılandırılmadı" notuyla atlanır;
+sürüm yine de GitHub Release olarak çıkar. Open VSX tarafı da `OVSX_PAT`
+varsa aynı şekilde otomatik yayınlanır.
+
+### 3. Marketplace güncellemesi (manuel yol)
 
 Yeni README/anahtar kelimeler, yeni VSIX yayınlanana kadar Marketplace'te görünmez.
 
@@ -41,13 +60,13 @@ Seçenek B — Yerel: `npx @vscode/vsce publish`
 > Kendi GitHub repo adresi kullanılmalıdır. GitHub About bölümündeki
 > "website" alanı Marketplace adresi olarak kalabilir; sorun yalnızca VSIX içindeki alandır.
 
-### 3. Open VSX (Cursor / VSCodium / Windsurf kullanıcıları)
+### 4. Open VSX (Cursor / VSCodium / Windsurf kullanıcıları)
 
 Bu editörler Microsoft Marketplace'ini kullanamaz. [open-vsx.org](https://open-vsx.org/user-settings/tokens)
 adresinden token alıp `OVSX_PAT` secret'ına ekleyin, ardından
 **Actions → Open VSX'te Yayınla → Run workflow** çalıştırın.
 
-### 4. Gerçek ekran görüntüleri (önerilir)
+### 5. Gerçek ekran görüntüleri (önerilir)
 
 Gerçek kullanım ekran görüntüleri (Komut Paleti, sağlık raporu paneli) dönüşümü
 en çok artıran içeriktir. VS Code'da F5 ile Extension Development Host açıp

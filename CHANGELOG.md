@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Otomatik güncelleme
+- CI artık yeni sürümü Marketplace'e de otomatik yayınlıyor (OIDC Trusted Publishing veya `VSCE_PAT`); yapılandırma yoksa iş yeşil şekilde atlanıyor. Aynı akış Open VSX için de `OVSX_PAT` varsa çalışıyor. Böylece kullanıcıların VS Code'u yeni sürümü kendiliğinden güncelliyor.
+
 ### Düzeltmeler (ikinci tur denetim)
 - Ortam temizliği artık önbellek klasörlerini dosya sistemi taramasıyla gerçekten buluyor (`.venv` hariç, çift sayım yok).
 - `requirements.txt`'e eklenen paketler kurulu sürümle sabitleniyor (`paket==x.y.z`).

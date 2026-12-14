@@ -117,6 +117,9 @@ Django, Flask, FastAPI ve Streamlit projeleri otomatik algılanır; düz Python 
 **İnternet gerekli mi?**
 Yalnızca eksik paketlerin PyPI'dan indirilmesi gerektiğinde.
 
+**Eklenti kendini otomatik günceller mi?**
+Evet. Eklentiyi Marketplace'ten kurduysanız ve VS Code'un `extensions.autoUpdate` ayarı açıksa (varsayılan açık), yeni sürüm Marketplace'e yayınlandığında VS Code güncellemeyi kendiliğinden indirir — sizin bir şey yapmanız gerekmez. Yeni sürümler otomatik olarak Marketplace'e de yayınlanır. VSIX ile kurduysanız güncellemeyi [son sürüm](https://github.com/Lionapp1/pyotobaslat/releases/latest) sayfasındaki yeni VSIX'i kurarak yaparsınız.
+
 **Çalıştırma modu nasıl belirleniyor?**
 `pyotobaslat.calistirmaModu` ayarı `otomatik` ise framework projeden algılanır; dilerseniz `django`, `flask`, `fastapi`, `streamlit` veya `script` olarak sabit mod seçebilirsiniz.
 
