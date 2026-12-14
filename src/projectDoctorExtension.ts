@@ -7,9 +7,9 @@ import {
 } from './projectDoctor';
 import { IMPORT_TO_PACKAGE, normalizePackageName } from './packageMap';
 import {
-    appNameFromSource, ensureGitignore, ensureTool, ensureVenv, findVenvPython,
+    appNameFromSource, ensureGitignore, ensureTool, ensureVenv, findCachePaths, findVenvPython,
     hasPyprojectProject, indexArgs, inspectProjectWithPython, installPackages,
-    launchSpec, missingImports, pickEntryFile, run, upgradePipTooling, venvPython
+    launchSpec, missingImports, pickEntryFile, requirementLine, run, upgradePipTooling, venvPython
 } from './pythonEnv';
 import {
     healthHtml, performanceHtml, statisticsHtml,
@@ -177,7 +177,7 @@ async function healInstallError(root: string, message: string, progress: vscode.
     return false;
 }
 
-function appendRequirements(root: string, packages: string[]): void {
+function appendRequirements(root: string, packages: string[], versions?: ReadonlyMap<string, string>): void {
     const file = path.join(root, 'requirements.txt');
     const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
     const declared = new Set(
@@ -190,8 +190,9 @@ function appendRequirements(root: string, packages: string[]): void {
     );
     const add = packages.filter(pkg => !declared.has(normalizePackageName(pkg)));
     if (add.length === 0) { return; }
-    fs.writeFileSync(file, `${current.trimEnd()}${current.trimEnd() ? '\n' : ''}${add.join('\n')}\n`);
-    log(`requirements.txt güncellendi: ${add.join(', ')}`);
+    const lines = add.map(pkg => requirementLine(pkg, versions?.get(pkg)));
+    fs.writeFileSync(file, `${current.trimEnd()}${current.trimEnd() ? '\n' : ''}${lines.join('\n')}\n`);
+    log(`requirements.txt güncellendi: ${lines.join(', ')}`);
 }
 
 async function repairMissingPackages(
@@ -218,7 +219,20 @@ async function repairMissingPackages(
     if (!choice || choice === 'İptal') { return; }
     progress?.report({ message: `Kuruluyor: ${packages.join(', ')}` });
     await installPackages(root, packages, msg => log(msg));
-    if (choice.startsWith('Kur ve')) { appendRequirements(root, packages); }
+    if (choice.startsWith('Kur ve')) {
+        const versions = new Map<string, string>();
+        try {
+            const python = venvPython(root);
+            for (const pkg of packages) {
+                try {
+                    const shown = await run(python, ['-m', 'pip', 'show', pkg], root, 30000);
+                    const version = shown.match(/^Version:\s*(\S+)/m)?.[1];
+                    if (version) { versions.set(pkg, version); }
+                } catch { /* sürüm okunamadı, satır sürümsüz yazılır */ }
+            }
+        } catch { /* venv bulunamadı */ }
+        appendRequirements(root, packages, versions);
+    }
     const stillMissing = await missingImports(root, missing);
     if (stillMissing.length > 0) {
         throw new Error(`Kurulumdan sonra hâlâ eksik: ${stillMissing.join(', ')}`);
@@ -520,15 +534,12 @@ async function cleanEnvironment(root: string): Promise<void> {
     );
     if (choice !== 'Evet, Temizle') { return; }
     let deleted = 0;
-    for (const name of ['__pycache__', '.pytest_cache', '.mypy_cache', '.ruff_cache', '.tox']) {
-        const files = await vscode.workspace.findFiles(`**/${name}`, '**/{.venv,node_modules}/**');
-        for (const file of files) {
-            try { fs.rmSync(file.fsPath, { recursive: true, force: true }); deleted++; } catch { /* atla */ }
-        }
+    const { dirs, files } = findCachePaths(root);
+    for (const dir of dirs) {
+        try { fs.rmSync(dir, { recursive: true, force: true }); deleted++; } catch { /* atla */ }
     }
-    const pycFiles = await vscode.workspace.findFiles('**/*.pyc', '**/{.venv,node_modules}/**');
-    for (const file of pycFiles) {
-        try { fs.unlinkSync(file.fsPath); deleted++; } catch { /* atla */ }
+    for (const file of files) {
+        try { fs.unlinkSync(file); deleted++; } catch { /* atla */ }
     }
     const python = findVenvPython(root);
     if (python) {
@@ -566,7 +577,9 @@ export function activate(context: vscode.ExtensionContext): void {
     };
     context.subscriptions.push(
         vscode.workspace.onDidChangeWorkspaceFolders(refreshStatus),
-        vscode.workspace.onDidSaveTextDocument(scheduleRefresh),
+        vscode.workspace.onDidSaveTextDocument(document => {
+            if (document.languageId === 'python') { scheduleRefresh(); }
+        }),
         { dispose: () => { if (refreshTimer) { clearTimeout(refreshTimer); } } }
     );
 

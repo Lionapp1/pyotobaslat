@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Düzeltmeler (ikinci tur denetim)
+- Ortam temizliği artık önbellek klasörlerini dosya sistemi taramasıyla gerçekten buluyor (`.venv` hariç, çift sayım yok).
+- `requirements.txt`'e eklenen paketler kurulu sürümle sabitleniyor (`paket==x.y.z`).
+- Durum çubuğu taraması yalnızca Python dosyası kaydedildiğinde tetikleniyor.
+- CI Release notuna kurulum/başlangıç bölümü eklendi; Dependabot ve CODEOWNERS tanımlandı.
+- Marketplace yayın akışına tokensuz OIDC (Trusted Publishing) yöntemi seçeneği eklendi.
+
 ### Düzeltmeler (bağlantı denetimi)
 - AST analizi (`inspectProjectWithPython`) artık gerçekten kullanılıyor: venv hazır olduktan sonra Project Doctor, sağlık raporu, eksik paket onarımı ve hazırlama adımı AST sonucunu kullanıyor; AST çalışmazsa regex analizine düşülüyor.
 - Uygulama nesnesi adı (`appName`) çalıştırma komutuna geçiriliyor: `application = FastAPI()` artık `uvicorn main:application` olarak başlıyor; geçersiz adlar yoksayılıyor.

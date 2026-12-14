@@ -29,7 +29,10 @@ Yeni README/anahtar kelimeler, yeni VSIX yayınlanana kadar Marketplace'te gör�
 
 Seçenek A — Actions (önerilen): Repo **Settings → Secrets and variables → Actions** altına
 `VSCE_PAT` ekleyin (Marketplace > Lionapp1 > pyotobaslat > Manage > Personal Access Token),
-ardından **Actions → Marketplace'te Yayınla → Run workflow**.
+ardından **Actions → Marketplace'te Yayınla → Run workflow** (yöntem: `pat`).
+Alternatif olarak yayıncı sayfasında **Trusted Publishing** politikası oluşturup
+(repo `Lionapp1/pyotobaslat`, workflow `publish-marketplace.yml`) yöntemi `oidc`
+seçebilirsiniz; token gerekmez.
 
 Seçenek B — Yerel: `npx @vscode/vsce publish`
 

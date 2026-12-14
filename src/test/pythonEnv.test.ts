@@ -125,6 +125,33 @@ test('inspectProjectWithPython gerçek AST ile yorum/string içindeki sahte impo
     assert.deepEqual(info.envKeys, ['API_KEY']);
 });
 
+test('findCachePaths önbellekleri bulur, .venv içine girmez, çift saymaz', t => {
+    const env = loadEnvWithMock();
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pyotobaslat-cache-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    fs.mkdirSync(path.join(root, '__pycache__'));
+    fs.writeFileSync(path.join(root, '__pycache__', 'a.pyc'), '');
+    fs.mkdirSync(path.join(root, '.pytest_cache'));
+    fs.mkdirSync(path.join(root, 'pkg', '__pycache__'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'pkg', 'b.pyc'), '');
+    fs.mkdirSync(path.join(root, '.venv', '__pycache__'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'main.py'), '');
+    const { dirs, files } = env.findCachePaths(root);
+    assert.deepEqual(
+        dirs.map((d: string) => path.relative(root, d)),
+        ['.pytest_cache', '__pycache__', path.join('pkg', '__pycache__')].sort()
+    );
+    assert.deepEqual(files.map((f: string) => path.relative(root, f)), [path.join('pkg', 'b.pyc')]);
+});
+
+test('requirementLine sürümü sabitler, geçersiz sürümü yoksayar', () => {
+    const env = loadEnvWithMock();
+    assert.equal(env.requirementLine('requests', '2.31.0'), 'requests==2.31.0');
+    assert.equal(env.requirementLine('requests'), 'requests');
+    assert.equal(env.requirementLine('requests', '1.0; rm -rf /'), 'requests');
+    assert.equal(env.requirementLine('requests', ''), 'requests');
+});
+
 test('installPackages şüpheli paket adlarını reddeder', async () => {
     const env = loadEnvWithMock();
     await assert.rejects(

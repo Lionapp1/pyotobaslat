@@ -1,12 +1,22 @@
 name: 🚀 Marketplace'te Yayınla (manuel)
 
-# Bu iş akışı yalnızca elle tetiklenir.
-# Gereken secret: VSCE_PAT
-#   Marketplace > Lionapp1 > Extensions > pyotobaslat > Manage > Personal Access Token
-#   Repo Settings > Secrets and variables > Actions altına "VSCE_PAT" olarak ekleyin.
+# Bu iş akışı yalnızca elle tetiklenir. İki yayın yöntemi desteklenir:
+#
+# 1) PAT (varsayılan): VSCE_PAT secret gerekir.
+#    Marketplace > Lionapp1 > Extensions > pyotobaslat > Manage > Personal Access Token
+#    Repo Settings > Secrets and variables > Actions altına "VSCE_PAT" olarak ekleyin.
+#
+# 2) OIDC (önerilen, tokensuz): Marketplace yayıncı sayfasında Trusted Publishing
+#    politikası oluşturulmalıdır: repo "Lionapp1/pyotobaslat", workflow dosyası
+#    "publish-marketplace.yml", environment boş. Sonra "oidc" yöntemini seçin.
 on:
   workflow_dispatch:
     inputs:
+      method:
+        description: "Yayın yöntemi"
+        type: choice
+        options: [pat, oidc]
+        default: pat
       pre_release:
         description: "Önizleme (pre-release) olarak yayınla"
         type: boolean
@@ -14,6 +24,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   publish:
@@ -24,11 +35,12 @@ jobs:
         uses: actions/checkout@v4
 
       - name: 🔑 VSCE_PAT kontrolü
+        if: ${{ inputs.method == 'pat' }}
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: |
           if [ -z "$VSCE_PAT" ]; then
-            echo "::error::VSCE_PAT secret bulunamadı. Repo Settings > Secrets and variables > Actions altından ekleyin."
+            echo "::error::VSCE_PAT secret bulunamadı. Repo Settings > Secrets and variables > Actions altından ekleyin veya yöntem olarak oidc seçin."
             exit 1
           fi
 
@@ -43,10 +55,18 @@ jobs:
           npm ci
           npm test
 
-      - name: 🚀 Marketplace'e yayınla
+      - name: 🚀 Marketplace'e yayınla (PAT)
+        if: ${{ inputs.method == 'pat' }}
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: |
           ARGS=""
           if [ "${{ inputs.pre_release }}" = "true" ]; then ARGS="--pre-release"; fi
           npx --yes @vscode/vsce publish $ARGS --pat "$VSCE_PAT"
+
+      - name: 🚀 Marketplace'e yayınla (OIDC)
+        if: ${{ inputs.method == 'oidc' }}
+        run: |
+          ARGS=""
+          if [ "${{ inputs.pre_release }}" = "true" ]; then ARGS="--pre-release"; fi
+          npx --yes @vscode/vsce publish $ARGS --oidc

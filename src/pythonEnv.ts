@@ -296,3 +296,36 @@ export function pickEntryFile(root: string, framework: Framework, activeRel?: st
     const recursive = recursiveRels();
     return recursive.find(rel => ['main.py', 'app.py', 'run.py'].includes(path.basename(rel))) || recursive[0];
 }
+
+const CACHE_DIR_NAMES = new Set(['__pycache__', '.pytest_cache', '.mypy_cache', '.ruff_cache', '.tox']);
+const CACHE_IGNORE_DIRS = new Set(['.venv', 'venv', 'env', 'ENV', 'node_modules', '.git']);
+
+// Ortam temizliği için önbellek klasörlerini ve .pyc dosyalarını toplar.
+// Sanal ortamların içine girmez; eşleşen klasörün içine tekrar inmez (çift sayım yok).
+export function findCachePaths(root: string): { dirs: string[]; files: string[] } {
+    const dirs: string[] = [];
+    const files: string[] = [];
+    const walk = (dir: string): void => {
+        if (dirs.length + files.length >= 1000) { return; }
+        let entries: fs.Dirent[];
+        try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+        for (const entry of entries) {
+            if (dirs.length + files.length >= 1000) { return; }
+            const full = path.join(dir, entry.name);
+            if (entry.isDirectory()) {
+                if (CACHE_DIR_NAMES.has(entry.name)) { dirs.push(full); continue; }
+                if (!CACHE_IGNORE_DIRS.has(entry.name)) { walk(full); }
+            } else if (entry.isFile() && entry.name.endsWith('.pyc')) {
+                files.push(full);
+            }
+        }
+    };
+    walk(root);
+    return { dirs: dirs.sort(), files: files.sort() };
+}
+
+// requirements.txt satırı üretir; sürüm biliniyorsa `paket==x.y.z` olarak sabitler.
+export function requirementLine(pkg: string, version?: string): string {
+    const v = version?.trim();
+    return v && /^[A-Za-z0-9][A-Za-z0-9.!+*-]*$/.test(v) ? `${pkg}==${v}` : pkg;
+}

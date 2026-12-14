@@ -137,5 +137,13 @@ jobs:
         with:
           tag_name: v${{ steps.version.outputs.version }}
           name: PyOtoBaşlat v${{ steps.version.outputs.version }}
-          generate_release_notes: true
+          body: |
+            ## PyOtoBaşlat v${{ steps.version.outputs.version }}
+
+            ### Kurulum
+            - **VS Code:** [Marketplace sayfası](https://marketplace.visualstudio.com/items?itemName=Lionapp1.pyotobaslat) üzerinden kurun.
+            - **VSIX (Cursor, VSCodium ve diğer VS Code uyumlu editörler):** Bu sürümdeki `.vsix` dosyasını indirin, editörde **Extensions → Install from VSIX...** ile kurun.
+
+            ### Başlangıç
+            Python dosyası açıkken **`Ctrl+Alt+R`**: `.venv` oluşur, bağımlılıklar kurulur, proje çalışır.
           files: "*.vsix"
