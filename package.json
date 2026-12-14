@@ -10,7 +10,7 @@
     "type": "git",
     "url": "https://github.com/Lionapp1/pyotobaslat"
   },
-  "homepage": "https://marketplace.visualstudio.com/items?itemName=Lionapp1.pyotobaslat",
+  "homepage": "https://github.com/Lionapp1/pyotobaslat",
   "bugs": {
     "url": "https://github.com/Lionapp1/pyotobaslat/issues"
   },
@@ -49,8 +49,8 @@
     "linting",
     "testing",
     "security-scan",
-    "güvenlik",
-    "bağımlılık",
+    "guvenlik",
+    "bagimlilik",
     "otomatik-kurulum",
     "project-doctor"
   ],

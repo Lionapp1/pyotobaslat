@@ -33,6 +33,11 @@ ardından **Actions → Marketplace'te Yayınla → Run workflow**.
 
 Seçenek B — Yerel: `npx @vscode/vsce publish`
 
+> ⚠️ `package.json` içindeki `homepage` **Marketplace adresi olamaz**
+> ("Homepage URL ... is already in use by another publisher" hatası verir).
+> Kendi GitHub repo adresi kullanılmalıdır. GitHub About bölümündeki
+> "website" alanı Marketplace adresi olarak kalabilir; sorun yalnızca VSIX içindeki alandır.
+
 ### 3. Open VSX (Cursor / VSCodium / Windsurf kullanıcıları)
 
 Bu editörler Microsoft Marketplace'ini kullanamaz. [open-vsx.org](https://open-vsx.org/user-settings/tokens)

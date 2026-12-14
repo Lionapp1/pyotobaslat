@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Görünürlük / yayınlama
+- Düzeltme: `package.json` içindeki `homepage` Marketplace adresiydi; Marketplace bunu reddediyor ("already in use by another publisher"). Kendi repo adresiyle değiştirildi. Türkçe karakterli anahtar kelimeler ASCII yapıldı.
 - README yenilendi: hero + "Nasıl çalışır?" tanıtım görselleri, Marketplace rozetleri (sürüm/indirme/puan), hızlı başlangıç, VSIX kurulumu (Cursor/VSCodium), SSS ve kısa İngilizce özet.
 - `package.json`: genişletilmiş arama anahtar kelimeleri, `homepage`/`bugs` alanları ve koyu `galleryBanner`.
 - GitHub repo açıklaması ve topic'leri dolduruldu (arama görünürlüğü).
