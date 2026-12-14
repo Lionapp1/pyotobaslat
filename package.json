@@ -55,7 +55,8 @@
     "project-doctor"
   ],
   "activationEvents": [
-    "onLanguage:python"
+    "onLanguage:python",
+    "onWalkthrough:Lionapp1.pyotobaslat#getting-started"
   ],
   "main": "./out/projectDoctorExtension.js",
   "contributes": {
@@ -119,6 +120,50 @@
         "command": "pyotobaslat.ayarlarAc",
         "title": "PyOto: Ayarları Aç",
         "icon": "$(gear)"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "getting-started",
+        "title": "PyOto'ya Başlayın",
+        "description": "Python projenizi tek tuşla hazırlayın: .venv oluşturma, bağımlılık kurulumu, eksik paket onarımı ve çalıştırma otomatik yapılır.",
+        "steps": [
+          {
+            "id": "welcome",
+            "title": "Hoş geldiniz",
+            "description": "PyOto, VS Code içinde Türkçe Python yardımcınızdır. Önce bir Python proje klasörü açın ve bir `.py` dosyası açın. Sonraki adım projeyi sizin için hazırlar.",
+            "media": { "type": "codicon", "value": "rocket" }
+          },
+          {
+            "id": "prepare",
+            "title": "Projeyi hazırlayın ve çalıştırın",
+            "description": "Bu komut `.venv` oluşturur, `requirements.txt` (veya `pyproject.toml`) bağımlılıklarını kurar, eksik paketleri onarır, güvenli düzeltmeleri uygular ve projeyi başlatır. Kısayol: **Ctrl+Alt+R**",
+            "media": { "type": "codicon", "value": "play" },
+            "command": "pyotobaslat.hazirlaVeCalistir",
+            "when": "editorLangId == python"
+          },
+          {
+            "id": "doctor",
+            "title": "Project Doctor ile kontrol edin",
+            "description": "Projenizin durumunu tek raporla görün: framework, importlar, ortam değişkenleri ve riskler. Kısayol: **Ctrl+Alt+D**",
+            "media": { "type": "codicon", "value": "pulse" },
+            "command": "pyotobaslat.projeSaglikKontrolu"
+          },
+          {
+            "id": "health",
+            "title": "Sağlık raporuna bakın",
+            "description": "Python sürümü, sanal ortam, paket güncelliği, testler ve `.env` durumu görsel panelde özetlenir.",
+            "media": { "type": "codicon", "value": "dashboard" },
+            "command": "pyotobaslat.ortamiSaglikRaporu"
+          },
+          {
+            "id": "settings",
+            "title": "Ayarları keşfedin",
+            "description": "Otomatik kurulum, sanal ortam oluşturma, çalışma modu (Django/Flask/FastAPI/Streamlit) ve daha fazlası ayarlardan yönetilir. Her şey yalnızca projenizin `.venv` ortamında çalışır; global Python'a dokunulmaz.",
+            "media": { "type": "codicon", "value": "gear" },
+            "command": "pyotobaslat.ayarlarAc"
+          }
+        ]
       }
     ],
     "menus": {

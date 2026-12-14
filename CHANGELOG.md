@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Büyüme / ilk kullanım deneyimi
+- VS Code başlangıç turu (walkthrough) eklendi: ilk kurulumda karşılama ekranında adım adım hazırlama, Project Doctor, sağlık raporu ve ayarlar anlatılıyor.
+- README'ye hareketli demo GIF'i eklendi; `docs/PAYLASIM.md` içine platformlara hazır paylaşım metinleri kondu.
+
 ### İsim değişikliği
 - Görünen ad `PyOto` olarak kısaltıldı (eski adıyla PyOtoBaşlat). Eklenti kimliği (`Lionapp1.pyotobaslat`), komut/ayar anahtarları ve repo adı değişmedi: kurulum sayacı korunur, kullanıcılar güncellemeyi otomatik alır. Komut başlıkları, çıktı kanalı, terminal ve rapor başlıkları da yeni adı kullanıyor.
 

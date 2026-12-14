@@ -34,6 +34,10 @@ Gerçek bir projede çalıştırılmış akışın terminal çıktısı (özet):
 
 <img src="https://raw.githubusercontent.com/Lionapp1/pyotobaslat/main/docs/demo-terminal.png" alt="PyOto gerçek çalıştırma özeti: .venv oluşturma, AST analizi, eksik paket kurulumu ve uvicorn başlatma komutu" width="860">
 
+Akışın hareketli özeti:
+
+<img src="https://raw.githubusercontent.com/Lionapp1/pyotobaslat/main/docs/demo.gif" alt="PyOto akış özeti: Ctrl+Alt+R, hazırlık adımları ve proje çalışıyor" width="860">
+
 ## Özellikler
 
 | Özellik | Ne yapar? |

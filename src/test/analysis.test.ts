@@ -147,6 +147,22 @@ test('cProfile çıktısı ayrıştırılır ve webview HTML kaçışı yapılı
     assert.ok(html.includes('\\u003cscript\\u003e.py'));
 });
 
+test('package.json: görünen ad PyOto ve walkthrough adımları komutlara bağlı', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'package.json'), 'utf8'));
+    assert.equal(pkg.displayName, 'PyOto');
+    assert.equal(pkg.name, 'pyotobaslat');
+    assert.ok(pkg.activationEvents.includes('onWalkthrough:Lionapp1.pyotobaslat#getting-started'));
+    const commandIds = new Set(pkg.contributes.commands.map((c: { command: string }) => c.command));
+    const walkthroughs = pkg.contributes.walkthroughs;
+    assert.equal(walkthroughs.length, 1);
+    assert.equal(walkthroughs[0].id, 'getting-started');
+    assert.ok(walkthroughs[0].steps.length >= 4);
+    for (const step of walkthroughs[0].steps) {
+        assert.ok(step.id && step.title && step.description && step.media, `adım eksik: ${step.id}`);
+        if (step.command) { assert.ok(commandIds.has(step.command), `walkthrough komutu tanımsız: ${step.command}`); }
+    }
+});
+
 test('istatistik HTML kullanıcı verisini kaçılar', () => {
     const html = statisticsHtml([{
         errorType: '<img src=x onerror=alert(1)>',
