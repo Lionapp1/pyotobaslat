@@ -2,7 +2,7 @@
   "name": "pyotobaslat",
   "displayName": "PyOto",
   "description": "Python projelerini tek tuşla kurar: .venv oluşturur, Django/Flask/FastAPI/Streamlit çalıştırır, eksik bağımlılıkları onarır, güvenli düzeltme ve sağlık raporu sunar.",
-  "version": "2.1.21",
+  "version": "2.1.22",
   "publisher": "Lionapp1",
   "license": "MIT",
   "icon": "icon.png",
@@ -132,13 +132,19 @@
             "id": "welcome",
             "title": "Hoş geldiniz",
             "description": "PyOto, VS Code içinde Türkçe Python yardımcınızdır. Önce bir Python proje klasörü açın ve bir `.py` dosyası açın. Sonraki adım projeyi sizin için hazırlar.",
-            "media": { "type": "codicon", "value": "rocket" }
+            "media": {
+              "type": "codicon",
+              "value": "rocket"
+            }
           },
           {
             "id": "prepare",
             "title": "Projeyi hazırlayın ve çalıştırın",
             "description": "Bu komut `.venv` oluşturur, `requirements.txt` (veya `pyproject.toml`) bağımlılıklarını kurar, eksik paketleri onarır, güvenli düzeltmeleri uygular ve projeyi başlatır. Kısayol: **Ctrl+Alt+R**",
-            "media": { "type": "codicon", "value": "play" },
+            "media": {
+              "type": "codicon",
+              "value": "play"
+            },
             "command": "pyotobaslat.hazirlaVeCalistir",
             "when": "editorLangId == python"
           },
@@ -146,21 +152,30 @@
             "id": "doctor",
             "title": "Project Doctor ile kontrol edin",
             "description": "Projenizin durumunu tek raporla görün: framework, importlar, ortam değişkenleri ve riskler. Kısayol: **Ctrl+Alt+D**",
-            "media": { "type": "codicon", "value": "pulse" },
+            "media": {
+              "type": "codicon",
+              "value": "pulse"
+            },
             "command": "pyotobaslat.projeSaglikKontrolu"
           },
           {
             "id": "health",
             "title": "Sağlık raporuna bakın",
             "description": "Python sürümü, sanal ortam, paket güncelliği, testler ve `.env` durumu görsel panelde özetlenir.",
-            "media": { "type": "codicon", "value": "dashboard" },
+            "media": {
+              "type": "codicon",
+              "value": "dashboard"
+            },
             "command": "pyotobaslat.ortamiSaglikRaporu"
           },
           {
             "id": "settings",
             "title": "Ayarları keşfedin",
             "description": "Otomatik kurulum, sanal ortam oluşturma, çalışma modu (Django/Flask/FastAPI/Streamlit) ve daha fazlası ayarlardan yönetilir. Her şey yalnızca projenizin `.venv` ortamında çalışır; global Python'a dokunulmaz.",
-            "media": { "type": "codicon", "value": "gear" },
+            "media": {
+              "type": "codicon",
+              "value": "gear"
+            },
             "command": "pyotobaslat.ayarlarAc"
           }
         ]
