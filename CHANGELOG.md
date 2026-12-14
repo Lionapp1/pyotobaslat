@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### İsim değişikliği
+- Görünen ad `PyOto` olarak kısaltıldı (eski adıyla PyOtoBaşlat). Eklenti kimliği (`Lionapp1.pyotobaslat`), komut/ayar anahtarları ve repo adı değişmedi: kurulum sayacı korunur, kullanıcılar güncellemeyi otomatik alır. Komut başlıkları, çıktı kanalı, terminal ve rapor başlıkları da yeni adı kullanıyor.
+
 ### Otomatik güncelleme
 - CI artık yeni sürümü Marketplace'e de otomatik yayınlıyor (OIDC Trusted Publishing veya `VSCE_PAT`); yapılandırma yoksa iş yeşil şekilde atlanıyor. Aynı akış Open VSX için de `OVSX_PAT` varsa çalışıyor. Böylece kullanıcıların VS Code'u yeni sürümü kendiliğinden güncelliyor.
 

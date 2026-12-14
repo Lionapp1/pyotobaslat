@@ -164,7 +164,7 @@ export function analyzeProject(root: string, info?: AstProjectInfo): ProjectRepo
         findings.push({ severity: 'error', title: '.env Git riski', detail: '.env mevcut ancak .gitignore yok.', fix: '.env dosyasını .gitignore içine alın.' });
     }
     if (missing.length > 0) {
-        findings.push({ severity: 'warning', title: 'Muhtemel eksik bağımlılıklar', detail: missing.join(', '), fix: 'PyOtoBaşlat import testi yapıp yalnızca bilinen eşleşmeleri kurar.' });
+        findings.push({ severity: 'warning', title: 'Muhtemel eksik bağımlılıklar', detail: missing.join(', '), fix: 'PyOto import testi yapıp yalnızca bilinen eşleşmeleri kurar.' });
     }
     if (keys.length > 0) {
         findings.push({ severity: 'info', title: 'Ortam değişkenleri tespit edildi', detail: `${keys.length} anahtar: ${keys.join(', ')}` });
@@ -183,7 +183,7 @@ export function analyzeProject(root: string, info?: AstProjectInfo): ProjectRepo
 export function formatReport(report: ProjectReport): string {
     const icon = (severity: FindingSeverity): string => severity === 'error' ? '❌' : severity === 'warning' ? '⚠️' : 'ℹ️';
     const lines = [
-        '# 🐍 PyOtoBaşlat Project Doctor',
+        '# 🐍 PyOto Project Doctor',
         '',
         `**Proje:** ${report.root}`,
         `**Framework:** ${report.framework}`,

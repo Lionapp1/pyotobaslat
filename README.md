@@ -1,12 +1,14 @@
 <div align="center">
 
-# PyOtoBaşlat — Türkçe Python Sihirbazı
+# PyOto — Türkçe Python Sihirbazı
 
-<img src="https://raw.githubusercontent.com/Lionapp1/pyotobaslat/main/docs/hero.png" alt="PyOtoBaşlat: VS Code'ta tek tuşla kur, çalıştır, düzelt" width="860">
+<img src="https://raw.githubusercontent.com/Lionapp1/pyotobaslat/main/docs/hero.png" alt="PyOto: VS Code'ta tek tuşla kur, çalıştır, düzelt" width="860">
 
 **VS Code için Türkçe, otomatik ve güvenli Python proje yardımcısı.**
 
-`.venv` oluşturma, bağımlılık onarımı, Project Doctor, güvenlik taraması, test ve kod kalitesi kontrollerini tek akışta birleştirir.
+**(Eski adıyla PyOtoBaşlat — aynı eklenti, sadece adı kısaldı. Kuruluysa güncelleme otomatik gelir.)**
+
+PyOto; `.venv` oluşturma, bağımlılık onarımı, Project Doctor, güvenlik taraması, test ve kod kalitesi kontrollerini tek akışta birleştirir.
 
 [![Marketplace](https://img.shields.io/visual-studio-marketplace/v/Lionapp1.pyotobaslat?label=Marketplace&logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=Lionapp1.pyotobaslat)
 [![İndirme](https://img.shields.io/visual-studio-marketplace/i/Lionapp1.pyotobaslat?label=İndirme)](https://marketplace.visualstudio.com/items?itemName=Lionapp1.pyotobaslat)
@@ -22,15 +24,15 @@
 
 ## Hızlı başlangıç (30 saniye)
 
-1. Eklentiyi kurun: [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Lionapp1.pyotobaslat) sayfasından **Install** veya VS Code'da **Extensions** panelinde `PyOtoBaşlat` araması.
+1. Eklentiyi kurun: [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Lionapp1.pyotobaslat) sayfasından **Install** veya VS Code'da **Extensions** panelinde `PyOto` araması (eski adı `PyOtoBaşlat` ile de bulunur).
 2. Python proje klasörünüzü açın ve bir `.py` dosyası açın.
 3. **`Ctrl+Alt+R`** tuşlarına basın. Gerisi otomatik: `.venv` kurulur, bağımlılıklar yüklenir, proje çalışır.
 
-<img src="https://raw.githubusercontent.com/Lionapp1/pyotobaslat/main/docs/nasil-calisir.png" alt="PyOtoBaşlat nasıl çalışır: Ctrl+Alt+R → .venv ve bağımlılıklar → eksik paket onarımı → proje çalışır" width="860">
+<img src="https://raw.githubusercontent.com/Lionapp1/pyotobaslat/main/docs/nasil-calisir.png" alt="PyOto nasıl çalışır: Ctrl+Alt+R → .venv ve bağımlılıklar → eksik paket onarımı → proje çalışır" width="860">
 
 Gerçek bir projede çalıştırılmış akışın terminal çıktısı (özet):
 
-<img src="https://raw.githubusercontent.com/Lionapp1/pyotobaslat/main/docs/demo-terminal.png" alt="PyOtoBaşlat gerçek çalıştırma özeti: .venv oluşturma, AST analizi, eksik paket kurulumu ve uvicorn başlatma komutu" width="860">
+<img src="https://raw.githubusercontent.com/Lionapp1/pyotobaslat/main/docs/demo-terminal.png" alt="PyOto gerçek çalıştırma özeti: .venv oluşturma, AST analizi, eksik paket kurulumu ve uvicorn başlatma komutu" width="860">
 
 ## Özellikler
 
@@ -54,7 +56,7 @@ Gerçek bir projede çalıştırılmış akışın terminal çıktısı (özet):
 ### VS Code (Marketplace)
 
 1. [Marketplace sayfasını](https://marketplace.visualstudio.com/items?itemName=Lionapp1.pyotobaslat) açın ve **Install**'a tıklayın, ya da
-2. VS Code'da **Extensions** panelini açın, `PyOtoBaşlat` aratın ve kurun.
+2. VS Code'da **Extensions** panelini açın, `PyOto` aratın ve kurun.
 3. Bir Python proje klasörü açın.
 4. Python dosyası açıkken **Ctrl+Alt+R** ile hazırlama ve çalıştırmayı başlatın.
 
@@ -69,24 +71,24 @@ Komut Paleti (`Ctrl+Shift+P`) üzerinden erişilebilir:
 
 | Komut | Kısayol |
 | --- | --- |
-| `PyOtoBaşlat: Projeyi Hazırla ve Çalıştır` | **Ctrl+Alt+R** |
-| `PyOtoBaşlat: Python Kodunu Güvenli Düzelt` | — |
-| `PyOtoBaşlat: Project Doctor Raporu` | **Ctrl+Alt+D** |
-| `PyOtoBaşlat: Proje Sağlık Raporu (Görsel)` | — |
-| `PyOtoBaşlat: Eksik Paketleri Kur` | — |
-| `PyOtoBaşlat: Güvenlik Açığı Tara` | — |
-| `PyOtoBaşlat: Testleri Çalıştır` | — |
-| `PyOtoBaşlat: Kod Kalitesi Kontrolü` | — |
-| `PyOtoBaşlat: Performans Analizi` | — |
-| `PyOtoBaşlat: Hata İstatistikleri` | — |
-| `PyOtoBaşlat: Ortamı Temizle` | — |
-| `PyOtoBaşlat: Ayarları Aç` | — |
+| `PyOto: Projeyi Hazırla ve Çalıştır` | **Ctrl+Alt+R** |
+| `PyOto: Python Kodunu Güvenli Düzelt` | — |
+| `PyOto: Project Doctor Raporu` | **Ctrl+Alt+D** |
+| `PyOto: Proje Sağlık Raporu (Görsel)` | — |
+| `PyOto: Eksik Paketleri Kur` | — |
+| `PyOto: Güvenlik Açığı Tara` | — |
+| `PyOto: Testleri Çalıştır` | — |
+| `PyOto: Kod Kalitesi Kontrolü` | — |
+| `PyOto: Performans Analizi` | — |
+| `PyOto: Hata İstatistikleri` | — |
+| `PyOto: Ortamı Temizle` | — |
+| `PyOto: Ayarları Aç` | — |
 
 Komutlardaki görseller emoji değil, VS Code'un yerleşik **Codicon** ikonlarıdır. Kısayollar VS Code varsayılanlarıyla çakışmayacak şekilde seçilmiştir.
 
 ## Güvenli otomatik düzeltme
 
-PyOtoBaşlat her Python dosyasını rastgele değiştirmez:
+PyOto her Python dosyasını rastgele değiştirmez:
 
 1. Proje ve `.venv` hazırlanır; pip, setuptools ve wheel güncellenir.
 2. Importlar gerçek sanal ortam Python'u ile doğrulanır.
@@ -100,11 +102,11 @@ Proje içindeki yerel modüller PyPI'a gönderilmez. Tüm süreçler `execFile` 
 
 ## Bağımlılık ve `.venv` davranışı
 
-PyOtoBaşlat kurulum, test, kalite ve güvenlik araçlarını **yalnızca projenin sanal ortamında** çalıştırır. `.venv` yoksa oluşturur; `venvOtomatikOlustur` ayarı kapatılmışsa mevcut sanal ortam zorunludur ve global Python'a paket kurulmaz.
+PyOto kurulum, test, kalite ve güvenlik araçlarını **yalnızca projenin sanal ortamında** çalıştırır. `.venv` yoksa oluşturur; `venvOtomatikOlustur` ayarı kapatılmışsa mevcut sanal ortam zorunludur ve global Python'a paket kurulmaz.
 
 `requirements.txt` varsa kurulur; ardından kaynak koddaki bilinen üçüncü taraf importları gerçek ortamda kontrol edilir. Eksik paketler yalnızca bu `.venv` içine kurulur ve isteğe bağlı olarak `requirements.txt`'e eklenir.
 
-`.gitignore` ve VS Code Python yorumlayıcısı ayarları, ilgili ayarlar açıksa güncellenir; her iki davranış da **PyOtoBaşlat Ayarları** üzerinden kapatılabilir.
+`.gitignore` ve VS Code Python yorumlayıcısı ayarları, ilgili ayarlar açıksa güncellenir; her iki davranış da **PyOto Ayarları** üzerinden kapatılabilir.
 
 ## SSS
 
@@ -125,7 +127,7 @@ Evet. Eklentiyi Marketplace'ten kurduysanız ve VS Code'un `extensions.autoUpdat
 
 ## English (short)
 
-PyOtoBaşlat is a Turkish Python assistant for VS Code: press `Ctrl+Alt+R` and it creates the `.venv`, installs `requirements.txt`, repairs missing imports (safe package mapping only), applies Ruff safe fixes, then runs your Django / Flask / FastAPI / Streamlit / script project. It also ships a Project Doctor report, health dashboard, `pip-audit` security scan, test runner and code-quality checks. Everything runs inside the project virtualenv — never the global Python.
+PyOto (formerly PyOtoBaşlat) is a Turkish Python assistant for VS Code: press `Ctrl+Alt+R` and it creates the `.venv`, installs `requirements.txt`, repairs missing imports (safe package mapping only), applies Ruff safe fixes, then runs your Django / Flask / FastAPI / Streamlit / script project. It also ships a Project Doctor report, health dashboard, `pip-audit` security scan, test runner and code-quality checks. Everything runs inside the project virtualenv — never the global Python.
 
 ## Geliştirme
 

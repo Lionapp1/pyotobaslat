@@ -1,6 +1,6 @@
 {
   "name": "pyotobaslat",
-  "displayName": "PyOtoBaşlat - Türkçe Python Sihirbazı",
+  "displayName": "PyOto",
   "description": "Python projelerini tek tuşla kurar: .venv oluşturur, Django/Flask/FastAPI/Streamlit çalıştırır, eksik bağımlılıkları onarır, güvenli düzeltme ve sağlık raporu sunar.",
   "version": "2.1.19",
   "publisher": "Lionapp1",
@@ -62,62 +62,62 @@
     "commands": [
       {
         "command": "pyotobaslat.hazirlaVeCalistir",
-        "title": "PyOtoBaşlat: Projeyi Hazırla ve Çalıştır",
+        "title": "PyOto: Projeyi Hazırla ve Çalıştır",
         "icon": "$(play)"
       },
       {
         "command": "pyotobaslat.koduDuzelt",
-        "title": "PyOtoBaşlat: Python Kodunu Güvenli Düzelt",
+        "title": "PyOto: Python Kodunu Güvenli Düzelt",
         "icon": "$(wand)"
       },
       {
         "command": "pyotobaslat.projeSaglikKontrolu",
-        "title": "PyOtoBaşlat: Project Doctor Raporu",
+        "title": "PyOto: Project Doctor Raporu",
         "icon": "$(pulse)"
       },
       {
         "command": "pyotobaslat.ortamiSaglikRaporu",
-        "title": "PyOtoBaşlat: Proje Sağlık Raporu (Görsel)",
+        "title": "PyOto: Proje Sağlık Raporu (Görsel)",
         "icon": "$(dashboard)"
       },
       {
         "command": "pyotobaslat.hataIstatistikleri",
-        "title": "PyOtoBaşlat: Hata İstatistikleri",
+        "title": "PyOto: Hata İstatistikleri",
         "icon": "$(pie-chart)"
       },
       {
         "command": "pyotobaslat.paketleriGuncelle",
-        "title": "PyOtoBaşlat: Eksik Paketleri Kur",
+        "title": "PyOto: Eksik Paketleri Kur",
         "icon": "$(cloud-download)"
       },
       {
         "command": "pyotobaslat.guvenlikTaramasi",
-        "title": "PyOtoBaşlat: Güvenlik Açığı Tara",
+        "title": "PyOto: Güvenlik Açığı Tara",
         "icon": "$(shield)"
       },
       {
         "command": "pyotobaslat.testleriCalistir",
-        "title": "PyOtoBaşlat: Testleri Çalıştır",
+        "title": "PyOto: Testleri Çalıştır",
         "icon": "$(beaker)"
       },
       {
         "command": "pyotobaslat.kodKalitesi",
-        "title": "PyOtoBaşlat: Kod Kalitesi Kontrolü",
+        "title": "PyOto: Kod Kalitesi Kontrolü",
         "icon": "$(sparkle)"
       },
       {
         "command": "pyotobaslat.performansAnalizi",
-        "title": "PyOtoBaşlat: Performans Analizi",
+        "title": "PyOto: Performans Analizi",
         "icon": "$(graph)"
       },
       {
         "command": "pyotobaslat.ortamiTemizle",
-        "title": "PyOtoBaşlat: Ortamı Temizle",
+        "title": "PyOto: Ortamı Temizle",
         "icon": "$(trash)"
       },
       {
         "command": "pyotobaslat.ayarlarAc",
-        "title": "PyOtoBaşlat: Ayarları Aç",
+        "title": "PyOto: Ayarları Aç",
         "icon": "$(gear)"
       }
     ],
@@ -158,7 +158,7 @@
       }
     ],
     "configuration": {
-      "title": "PyOtoBaşlat Ayarları",
+      "title": "PyOto Ayarları",
       "properties": {
         "pyotobaslat.otomatikKurulum": {
           "type": "boolean",

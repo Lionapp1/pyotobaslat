@@ -150,7 +150,7 @@ function reportFailure(
 async function notifyFailure(context: vscode.ExtensionContext, error: unknown, root: string): Promise<void> {
     const { message, solution } = reportFailure(context, error, root);
     const choice = await vscode.window.showErrorMessage(
-        `PyOtoBaşlat: ${solution?.detail || message}`,
+        `PyOto: ${solution?.detail || message}`,
         'Detaylı Yardım', 'Anladım'
     );
     if (choice === 'Detaylı Yardım') {
@@ -264,7 +264,7 @@ async function envWizard(root: string, keys: string[]): Promise<void> {
         'Şablon Oluştur', 'Sonra'
     );
     if (choice !== 'Şablon Oluştur') { return; }
-    fs.writeFileSync(envPath, `# PyOtoBaşlat tarafından oluşturuldu\n\n${keys.map(key => `${key}=\n`).join('')}`);
+    fs.writeFileSync(envPath, `# PyOto tarafından oluşturuldu\n\n${keys.map(key => `${key}=\n`).join('')}`);
     ensureGitignore(root, msg => log(msg));
     const document = await vscode.workspace.openTextDocument(envPath);
     await vscode.window.showTextDocument(document);
@@ -357,8 +357,8 @@ async function launch(root: string): Promise<void> {
     if (!appName) {
         try { appName = appNameFromSource(fs.readFileSync(path.join(root, file), 'utf8')); } catch { appName = undefined; }
     }
-    const terminal = vscode.window.terminals.find(item => item.name === '🐍 PyOtoBaşlat')
-        || vscode.window.createTerminal('🐍 PyOtoBaşlat');
+    const terminal = vscode.window.terminals.find(item => item.name === '🐍 PyOto')
+        || vscode.window.createTerminal('🐍 PyOto');
     terminal.sendText(launchSpec(root, framework, file, python, appName), true);
     terminal.show();
     log(`Başlatıldı: ${framework} / ${file}${appName ? ` (${appName})` : ''}`);
@@ -549,24 +549,24 @@ async function cleanEnvironment(root: string): Promise<void> {
 }
 
 export function activate(context: vscode.ExtensionContext): void {
-    output = vscode.window.createOutputChannel('PyOtoBaşlat');
+    output = vscode.window.createOutputChannel('PyOto');
     context.subscriptions.push(output);
-    log('PyOtoBaşlat başlatıldı.');
+    log('PyOto başlatıldı.');
 
     const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
     status.command = 'pyotobaslat.ortamiSaglikRaporu';
-    status.tooltip = 'PyOtoBaşlat: Proje Sağlık Kontrolü';
+    status.tooltip = 'PyOto: Proje Sağlık Kontrolü';
     context.subscriptions.push(status);
 
     const refreshStatus = (): void => {
         const root = rootPath();
-        if (!root) { status.text = '$(circle-slash) PyOtoBaşlat'; status.show(); return; }
+        if (!root) { status.text = '$(circle-slash) PyOto'; status.show(); return; }
         const report = analyzeProject(root);
         const errors = report.findings.filter(item => item.severity === 'error').length;
         const warnings = report.findings.filter(item => item.severity === 'warning').length;
         status.text = errors > 0
-            ? `$(error) PyOtoBaşlat ${errors}`
-            : warnings > 0 ? `$(warning) PyOtoBaşlat ${warnings}` : '$(check) PyOtoBaşlat';
+            ? `$(error) PyOto ${errors}`
+            : warnings > 0 ? `$(warning) PyOto ${warnings}` : '$(check) PyOto';
         status.show();
     };
     refreshStatus();
@@ -599,7 +599,7 @@ export function activate(context: vscode.ExtensionContext): void {
         const root = requireRoot();
         await vscode.window.withProgress({
             location: vscode.ProgressLocation.Notification,
-            title: '🐍 PyOtoBaşlat', cancellable: false
+            title: '🐍 PyOto', cancellable: false
         }, async progress => { await prepare(context, root, progress); });
         await launch(root);
     });
@@ -633,6 +633,6 @@ export function activate(context: vscode.ExtensionContext): void {
 }
 
 export function deactivate(): void {
-    log('PyOtoBaşlat kapatıldı.');
+    log('PyOto kapatıldı.');
     output?.dispose();
 }
