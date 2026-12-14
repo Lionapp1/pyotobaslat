@@ -32,8 +32,8 @@
 
 | Özellik | Ne yapar? |
 | --- | --- |
-| **Projeyi Hazırla ve Çalıştır** | `.venv` oluşturur, pip araçlarını günceller, `requirements.txt` kurar, eksik importları doğrular, güvenli düzeltmeleri uygular ve projeyi başlatır. |
-| **Project Doctor** | Python dosyalarını, framework'ü, manifestleri, importları, ortam değişkenlerini ve temel proje risklerini Markdown raporu olarak açar. |
+| **Projeyi Hazırla ve Çalıştır** | `.venv` oluşturur, pip araçlarını günceller, `requirements.txt` kurar (yoksa `pyproject.toml` paketini `pip install -e .` ile kurar), eksik importları doğrular, güvenli düzeltmeleri uygular ve projeyi başlatır. Giriş dosyası kökte, alt klasörde veya açık editörde olabilir. |
+| **Project Doctor** | Python dosyalarını, framework'ü, manifestleri, importları, ortam değişkenlerini ve temel proje risklerini Markdown raporu olarak açar; analiz gerçek Python AST'si ile yapılır (yorum ve string içindeki sahte importlar sayılmaz). |
 | **Proje Sağlık Raporu** | Python sürümü, sanal ortam, paketler, güncellik, testler ve `.env` durumunu görsel panelde gösterir. |
 | **Eksik Paket Onarımı** | Gerçek `.venv` Python'u ile `importlib.util.find_spec` kontrolü yapar; yalnızca bilinen paket eşleşmelerini kurar. |
 | **Python Kodunu Güvenli Düzelt** | Ruff ile güvenli otomatik düzeltmeleri uygular, ardından `compileall` ile syntax kontrolü yapar. |

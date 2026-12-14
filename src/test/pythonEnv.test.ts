@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
 
 function loadEnvWithMock(): any {
     const Module = require('module');
@@ -55,6 +58,71 @@ test('quoteTerminalArg boşluklu yolları platforma uygun kaçılar', () => {
     assert.ok(quoted.includes(value));
     assert.ok(quoted.startsWith(process.platform === 'win32' ? '"' : "'"));
     assert.equal(env.quoteTerminalArg('main.py'), 'main.py');
+});
+
+test('launchSpec alt klasör modül yolu ve appName kullanır, geçersizi yoksayar', () => {
+    const env = loadEnvWithMock();
+    const python = process.platform === 'win32' ? 'python.exe' : '/usr/bin/python3';
+    const quoted = env.quoteTerminalArg(python);
+
+    assert.equal(
+        env.launchSpec('/proje', 'fastapi', 'api/main.py', python, 'application'),
+        `${quoted} -m uvicorn api.main:application --reload`
+    );
+    assert.equal(
+        env.launchSpec('/proje', 'fastapi', 'api.py', python, 'kotu;isim'),
+        `${quoted} -m uvicorn api:app --reload`
+    );
+    assert.equal(
+        env.launchSpec('/proje', 'flask', 'web/app.py', python, 'create_app'),
+        `${quoted} -m flask --app web.app:create_app run`
+    );
+});
+
+test('appNameFromSource, hasPyprojectProject ve pickEntryFile doğru çalışır', t => {
+    const env = loadEnvWithMock();
+    assert.equal(env.appNameFromSource('application = FastAPI()'), 'application');
+    assert.equal(env.appNameFromSource('app = Flask(__name__)'), 'app');
+    assert.equal(env.appNameFromSource('x = 1'), undefined);
+
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pyotobaslat-env-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    assert.equal(env.hasPyprojectProject(root), false);
+    fs.writeFileSync(path.join(root, 'pyproject.toml'), '[tool.ruff]\nline-length = 100\n');
+    assert.equal(env.hasPyprojectProject(root), false);
+    fs.writeFileSync(path.join(root, 'pyproject.toml'), '[project]\nname = "demo"\n');
+    assert.equal(env.hasPyprojectProject(root), true);
+
+    fs.mkdirSync(path.join(root, 'api'));
+    fs.writeFileSync(path.join(root, 'api', 'main.py'), 'from fastapi import FastAPI\napplication = FastAPI()\n');
+    assert.equal(env.pickEntryFile(root, 'fastapi'), 'api/main.py');
+    assert.equal(env.pickEntryFile(root, 'generic', 'api/main.py'), 'api/main.py');
+    fs.writeFileSync(path.join(root, 'main.py'), 'print("kok")\n');
+    assert.equal(env.pickEntryFile(root, 'generic'), 'main.py');
+});
+
+test('inspectProjectWithPython gerçek AST ile yorum/string içindeki sahte importları yok sayar', async t => {
+    const env = loadEnvWithMock();
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pyotobaslat-ast-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    fs.writeFileSync(path.join(root, 'main.py'), [
+        'import os',
+        'import requests',
+        '# import sahte_modul',
+        'METIN = "import hayalet_modul"',
+        'from fastapi import FastAPI',
+        'application = FastAPI()',
+        'API_KEY = os.getenv("API_KEY")'
+    ].join('\n'));
+    const info = await env.inspectProjectWithPython(root, env.systemPython());
+    assert.equal(info.framework, 'fastapi');
+    assert.equal(info.appName, 'application');
+    assert.ok(info.imports.includes('requests'));
+    assert.ok(info.imports.includes('fastapi'));
+    assert.ok(!info.imports.includes('sahte_modul'));
+    assert.ok(!info.imports.includes('hayalet_modul'));
+    assert.ok(!info.imports.includes('os'));
+    assert.deepEqual(info.envKeys, ['API_KEY']);
 });
 
 test('installPackages şüpheli paket adlarını reddeder', async () => {

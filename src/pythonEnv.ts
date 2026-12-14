@@ -2,7 +2,7 @@ import { execFile } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import type { AstProjectInfo, Framework } from './projectDoctor';
+import { collectPythonFiles, type AstProjectInfo, type Framework } from './projectDoctor';
 import { safePackageName, STDLIB_MODULES } from './packageMap';
 
 export function run(command: string, args: string[], cwd: string, timeout = 300000): Promise<string> {
@@ -146,7 +146,7 @@ export async function ensureVenv(root: string, log?: (message: string) => void):
     return venvPython(root);
 }
 
-function indexArgs(): string[] {
+export function indexArgs(): string[] {
     const custom = vscode.workspace.getConfiguration('pyotobaslat').get<string>('ozelPipKaynagi', '').trim();
     if (!custom) { return []; }
     try {
@@ -220,12 +220,16 @@ export function launchSpec(
     appName?: string
 ): string {
     const interpreter = python || venvPython(root);
-    const moduleName = path.basename(file, '.py');
+    const safeApp = appName && /^[A-Za-z_]\w*$/.test(appName) ? appName : undefined;
+    // Alt klasördeki dosyalar için noktalı modül yolu: api/main.py -> api.main
+    let moduleName = file.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\.py$/, '').split('/').join('.');
+    if (moduleName.endsWith('.__init__')) { moduleName = moduleName.slice(0, -'.__init__'.length); }
+    if (!moduleName || moduleName === '__init__') { moduleName = path.basename(file, '.py'); }
     const args: string[] = [];
     if (framework === 'django' && file === 'manage.py') { args.push('manage.py', 'runserver'); }
-    else if (framework === 'fastapi') { args.push('-m', 'uvicorn', `${moduleName}:${appName || 'app'}`, '--reload'); }
+    else if (framework === 'fastapi') { args.push('-m', 'uvicorn', `${moduleName}:${safeApp || 'app'}`, '--reload'); }
     else if (framework === 'flask') {
-        const target = appName && appName !== 'app' ? `${moduleName}:${appName}` : moduleName;
+        const target = safeApp && safeApp !== 'app' ? `${moduleName}:${safeApp}` : moduleName;
         args.push('-m', 'flask', '--app', target, 'run');
     }
     else if (framework === 'streamlit') { args.push('-m', 'streamlit', 'run', file); }
@@ -243,4 +247,52 @@ export function ensureGitignore(root: string, log?: (message: string) => void): 
     if (add.length === 0) { return; }
     fs.writeFileSync(file, `${current.trimEnd()}${current.trimEnd() ? '\n' : ''}${add.join('\n')}\n`);
     log?.(`.gitignore güncellendi: ${add.join(', ')}`);
+}
+
+// pyproject.toml bir paket tanımı içeriyor mu ([project] veya Poetry)?
+// Yalnızca araç yapılandırması olan dosyalarda `pip install -e .` denenmez.
+export function hasPyprojectProject(root: string): boolean {
+    try {
+        const text = fs.readFileSync(path.join(root, 'pyproject.toml'), 'utf8');
+        return /^\s*\[project\]/m.test(text) || /\[tool\.poetry\]/.test(text);
+    } catch { return false; }
+}
+
+// `application = FastAPI()` gibi atama deseninden uygulama nesnesi adını çıkarır (AST yoksa yedek).
+export function appNameFromSource(text: string): string | undefined {
+    return text.match(/(?:^|\n)[ \t]*([A-Za-z_]\w*)[ \t]*=[ \t]*(?:FastAPI|Flask)\s*\(/)?.[1];
+}
+
+// Çalıştırılacak giriş dosyasını seçer. Sıra: Django manage.py ->
+// framework dosyası (kök, sonra aktif dosya, sonra alt klasörler) ->
+// aktif dosya (script modunda) -> main.py/app.py/run.py -> ilk .py dosyası.
+export function pickEntryFile(root: string, framework: Framework, activeRel?: string): string | undefined {
+    const fw = framework as string;
+    if (framework === 'django' && fs.existsSync(path.join(root, 'manage.py'))) { return 'manage.py'; }
+    const read = (rel: string): string => {
+        try { return fs.readFileSync(path.join(root, rel), 'utf8'); } catch { return ''; }
+    };
+    let rootFiles: string[] = [];
+    try {
+        rootFiles = fs.readdirSync(root).filter(name => name.endsWith('.py') && name !== 'manage.py').sort();
+    } catch { /* kök okunamadı */ }
+    const hasFastapi = (t: string): boolean => /FastAPI\s*\(|from\s+fastapi\s+import/.test(t);
+    const hasFlask = (t: string): boolean => /Flask\s*\(|from\s+flask\s+import/.test(t);
+    const recursiveRels = (): string[] =>
+        collectPythonFiles(root, 80).map(file => path.relative(root, file).split(path.sep).join('/'));
+    if (fw === 'fastapi' || fw === 'flask') {
+        const probe = fw === 'fastapi' ? hasFastapi : hasFlask;
+        const rootHit = rootFiles.find(name => probe(read(name)));
+        if (rootHit) { return rootHit; }
+        if (activeRel && probe(read(activeRel))) { return activeRel; }
+        const hit = recursiveRels().find(rel => probe(read(rel)));
+        if (hit) { return hit; }
+    }
+    if ((fw === 'generic' || fw === 'script') && activeRel) { return activeRel; }
+    for (const name of ['main.py', 'app.py', 'run.py']) {
+        if (rootFiles.includes(name)) { return name; }
+    }
+    if (rootFiles[0]) { return rootFiles[0]; }
+    const recursive = recursiveRels();
+    return recursive.find(rel => ['main.py', 'app.py', 'run.py'].includes(path.basename(rel))) || recursive[0];
 }

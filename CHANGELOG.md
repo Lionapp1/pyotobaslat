@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Düzeltmeler (bağlantı denetimi)
+- AST analizi (`inspectProjectWithPython`) artık gerçekten kullanılıyor: venv hazır olduktan sonra Project Doctor, sağlık raporu, eksik paket onarımı ve hazırlama adımı AST sonucunu kullanıyor; AST çalışmazsa regex analizine düşülüyor.
+- Uygulama nesnesi adı (`appName`) çalıştırma komutuna geçiriliyor: `application = FastAPI()` artık `uvicorn main:application` olarak başlıyor; geçersiz adlar yoksayılıyor.
+- `pyproject.toml` kurulumu: `requirements.txt` yoksa ve dosya `[project]`/Poetry içeriyorsa `pip install -e .` deneniyor (başarısızsa hazırlama durmuyor, uyarı loglanıyor).
+- Giriş dosyası seçimi iyileştirildi: aktif editör dosyası (script modunda), framework dosyası alt klasörlerde de bulunur; alt klasör modül yolu noktalı biçime çevrilir (`api/main.py` → `api.main:app`).
+- Bağımsız komutlar (test, kalite, güvenlik, güvenli düzeltme, eksik paket) `.venv` yoksa ayara göre önce sanal ortamı hazırlıyor.
+- Sağlık raporunda test dosyaları `tests/` klasörü ve `*_test.py` desenleriyle de sayılıyor.
+- Performans analizi: framework projelerinde uyarı soruyor, ilerleme bildirimi gösteriyor ve doğru giriş dosyasını profilliyor.
+
 ### Görünürlük / yayınlama
 - Düzeltme: `package.json` içindeki `homepage` Marketplace adresiydi; Marketplace bunu reddediyor ("already in use by another publisher"). Kendi repo adresiyle değiştirildi. Türkçe karakterli anahtar kelimeler ASCII yapıldı.
 - README yenilendi: hero + "Nasıl çalışır?" tanıtım görselleri, Marketplace rozetleri (sürüm/indirme/puan), hızlı başlangıç, VSIX kurulumu (Cursor/VSCodium), SSS ve kısa İngilizce özet.

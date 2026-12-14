@@ -3,12 +3,13 @@ import * as fs from 'fs';
 import * as path from 'path';
 import {
     analyzeProject, detectFramework, formatReport,
-    type Framework, type ProjectReport
+    type AstProjectInfo, type Framework, type ProjectReport
 } from './projectDoctor';
 import { IMPORT_TO_PACKAGE, normalizePackageName } from './packageMap';
 import {
-    ensureGitignore, ensureTool, ensureVenv, findVenvPython, installPackages,
-    launchSpec, missingImports, run, upgradePipTooling, venvPython
+    appNameFromSource, ensureGitignore, ensureTool, ensureVenv, findVenvPython,
+    hasPyprojectProject, indexArgs, inspectProjectWithPython, installPackages,
+    launchSpec, missingImports, pickEntryFile, run, upgradePipTooling, venvPython
 } from './pythonEnv';
 import {
     healthHtml, performanceHtml, statisticsHtml,
@@ -30,26 +31,40 @@ function config(): vscode.WorkspaceConfiguration {
     return vscode.workspace.getConfiguration('pyotobaslat');
 }
 
+// Gerçek Python AST'si ile analiz (venv varsa). Başarısız olursa undefined:
+// çağıran taraf regex tabanlı analize düşer.
+async function astInfo(root: string): Promise<AstProjectInfo | undefined> {
+    const python = findVenvPython(root);
+    if (!python) { return undefined; }
+    try { return await inspectProjectWithPython(root, python); } catch { return undefined; }
+}
+
+async function analyzeWithAst(root: string): Promise<ProjectReport> {
+    return analyzeProject(root, await astInfo(root));
+}
+
+// Araç komutları (test, lint, güvenlik) için: ayar açıksa .venv'i hazırlar.
+async function pythonForTool(root: string): Promise<string> {
+    if (config().get<boolean>('venvOtomatikOlustur', true)) {
+        return ensureVenv(root, message => log(message));
+    }
+    return venvPython(root);
+}
+
+function activePythonRel(root: string): string | undefined {
+    const editor = vscode.window.activeTextEditor;
+    const document = editor?.document;
+    if (!document || document.languageId !== 'python' || document.isUntitled) { return undefined; }
+    const relative = path.relative(root, document.uri.fsPath);
+    if (!relative || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) { return undefined; }
+    const parts = relative.split(path.sep);
+    if (parts.some(part => ['.venv', 'venv', 'env', 'node_modules', '__pycache__'].includes(part))) { return undefined; }
+    if (!relative.endsWith('.py')) { return undefined; }
+    return parts.join('/');
+}
+
 function entryFile(root: string, framework: Framework): string | undefined {
-    if (framework === 'django' && fs.existsSync(path.join(root, 'manage.py'))) { return 'manage.py'; }
-    let pythonFiles: string[] = [];
-    try {
-        pythonFiles = fs.readdirSync(root)
-            .filter(name => name.endsWith('.py') && name !== 'manage.py')
-            .sort();
-    } catch { return undefined; }
-    if (framework === 'fastapi') {
-        const fastapiFile = pythonFiles.find(name => {
-            try {
-                return /FastAPI\s*\(|from\s+fastapi\s+import/.test(fs.readFileSync(path.join(root, name), 'utf8'));
-            } catch { return false; }
-        });
-        if (fastapiFile) { return fastapiFile; }
-    }
-    for (const name of ['main.py', 'app.py', 'run.py']) {
-        if (pythonFiles.includes(name)) { return name; }
-    }
-    return pythonFiles[0];
+    return pickEntryFile(root, framework, activePythonRel(root));
 }
 
 async function confirmNoDirtyFiles(): Promise<boolean> {
@@ -184,7 +199,10 @@ async function repairMissingPackages(
     progress?: vscode.Progress<{ message?: string }>,
     quiet = false
 ): Promise<void> {
-    const report = analyzeProject(root);
+    if (config().get<boolean>('venvOtomatikOlustur', true)) {
+        await ensureVenv(root, message => log(message));
+    }
+    const report = await analyzeWithAst(root);
     const candidates = report.imports.filter(name => Boolean(IMPORT_TO_PACKAGE[name]));
     progress?.report({ message: 'Importlar .venv içinde doğrulanıyor...' });
     const missing = await missingImports(root, candidates);
@@ -210,6 +228,7 @@ async function repairMissingPackages(
 
 async function autoFix(root: string, progress?: vscode.Progress<{ message?: string }>): Promise<void> {
     progress?.report({ message: 'Ruff hazırlanıyor...' });
+    await pythonForTool(root);
     const python = await ensureTool(root, 'ruff', 'ruff', msg => log(msg));
     progress?.report({ message: 'Güvenli düzeltmeler uygulanıyor...' });
     try {
@@ -269,11 +288,40 @@ async function prepare(
         }
     }
 
+    // requirements.txt yoksa ama pyproject.toml paket tanımı içeriyorsa `pip install -e .` dene.
+    // Başarısız olursa hazırlamayı durdurma: yalnızca uyarı loglanır, bilinen eksik paketler
+    // aşağıdaki onarım adımında yine yakalanır.
+    if (cfg.get<boolean>('otomatikKurulum', true)
+        && !fs.existsSync(path.join(root, 'requirements.txt'))
+        && hasPyprojectProject(root)) {
+        progress.report({ message: 'pyproject.toml kuruluyor (pip install -e .)...' });
+        try {
+            await run(python, ['-m', 'pip', 'install', '--disable-pip-version-check', ...indexArgs(), '-e', '.'], root, 600000);
+            log('pyproject.toml paketi kuruldu.');
+        } catch (error) {
+            const { message } = reportFailure(context, error, root, false);
+            let healed = false;
+            if (cfg.get<boolean>('selfHealingAktif', true)) {
+                try { healed = await healInstallError(root, message, progress); } catch { healed = false; }
+            }
+            if (healed) {
+                try {
+                    await run(python, ['-m', 'pip', 'install', '--disable-pip-version-check', ...indexArgs(), '-e', '.'], root, 600000);
+                    log('Hata düzeltildi, pyproject.toml paketi kuruldu.');
+                } catch (retryError) {
+                    log(`pyproject.toml kurulumu atlandı: ${retryError instanceof Error ? retryError.message : String(retryError)}`, 'WARN');
+                }
+            } else {
+                log(`pyproject.toml kurulumu atlandı: ${message}`, 'WARN');
+            }
+        }
+    }
+
     if (cfg.get<boolean>('otomatikPaketKontrol', true)) {
         await repairMissingPackages(root, progress, true);
     }
 
-    const report = analyzeProject(root);
+    const report = await analyzeWithAst(root);
     if (cfg.get<boolean>('envSihirbaziAktif', true)) { await envWizard(root, report.envKeys); }
     if (cfg.get<boolean>('selfHealingAktif', true) && await confirmNoDirtyFiles()) {
         await autoFix(root, progress);
@@ -284,19 +332,26 @@ async function prepare(
 
 async function launch(root: string): Promise<void> {
     const selected = config().get<string>('calistirmaModu', 'otomatik');
-    const framework: Framework = selected === 'otomatik' ? detectFramework(root) : selected as Framework;
+    const info = await astInfo(root);
+    const framework: Framework = selected === 'otomatik'
+        ? (info && info.framework !== 'generic' ? info.framework : detectFramework(root))
+        : selected as Framework;
     const file = entryFile(root, framework);
     if (!file) { throw new Error('Çalıştırılacak Python dosyası bulunamadı.'); }
     const python = venvPython(root);
+    let appName = info?.appName;
+    if (!appName) {
+        try { appName = appNameFromSource(fs.readFileSync(path.join(root, file), 'utf8')); } catch { appName = undefined; }
+    }
     const terminal = vscode.window.terminals.find(item => item.name === '🐍 PyOtoBaşlat')
         || vscode.window.createTerminal('🐍 PyOtoBaşlat');
-    terminal.sendText(launchSpec(root, framework, file, python), true);
+    terminal.sendText(launchSpec(root, framework, file, python, appName), true);
     terminal.show();
-    log(`Başlatıldı: ${framework} / ${file}`);
+    log(`Başlatıldı: ${framework} / ${file}${appName ? ` (${appName})` : ''}`);
 }
 
 async function doctorReport(root: string): Promise<void> {
-    const report: ProjectReport = analyzeProject(root);
+    const report: ProjectReport = await analyzeWithAst(root);
     const markdown = formatReport(report);
     log(markdown);
     const document = await vscode.workspace.openTextDocument({ content: markdown, language: 'markdown' });
@@ -304,7 +359,7 @@ async function doctorReport(root: string): Promise<void> {
 }
 
 async function healthReport(context: vscode.ExtensionContext, root: string): Promise<void> {
-    const report = analyzeProject(root);
+    const report = await analyzeWithAst(root);
     const items: HealthItem[] = [];
     try {
         const version = await run(venvPython(root), ['--version'], root, 30000);
@@ -350,7 +405,11 @@ async function healthReport(context: vscode.ExtensionContext, root: string): Pro
     } catch {
         items.push({ category: 'Güncellik', status: 'warning', message: 'Kontrol yapılamadı' });
     }
-    const tests = await vscode.workspace.findFiles('**/test_*.py', '**/{.venv,node_modules}/**');
+    const testHits = await Promise.all(
+        ['**/test_*.py', '**/*_test.py', '**/tests/**/*.py']
+            .map(pattern => vscode.workspace.findFiles(pattern, '**/{.venv,node_modules}/**'))
+    );
+    const tests = [...new Map(testHits.flat().map(file => [file.fsPath, file] as const)).values()];
     items.push({
         category: 'Testler',
         status: tests.length > 0 ? 'ok' : 'warning',
@@ -378,6 +437,7 @@ async function healthReport(context: vscode.ExtensionContext, root: string): Pro
 }
 
 async function securityScan(root: string): Promise<void> {
+    await pythonForTool(root);
     const python = await ensureTool(root, 'pip_audit', 'pip-audit', msg => log(msg));
     try {
         const result = await run(python, ['-m', 'pip_audit', '--desc', 'on'], root, 300000);
@@ -392,7 +452,7 @@ async function securityScan(root: string): Promise<void> {
 
 async function runTests(root: string): Promise<void> {
     const runner = config().get<string>('testCalistirici', 'pytest');
-    const python = venvPython(root);
+    const python = await pythonForTool(root);
     const args = runner === 'unittest'
         ? ['-m', 'unittest', 'discover', '-v']
         : ['-m', 'pytest', '-q'];
@@ -407,6 +467,7 @@ async function runTests(root: string): Promise<void> {
 
 async function qualityCheck(root: string): Promise<void> {
     const tool = config().get<string>('kodKalitesiAraci', 'ruff');
+    await pythonForTool(root);
     const python = await ensureTool(root, tool, tool, msg => log(msg));
     const args = tool === 'ruff'
         ? ['-m', 'ruff', 'check', '.']
@@ -422,16 +483,30 @@ async function qualityCheck(root: string): Promise<void> {
 }
 
 async function performanceProfile(root: string): Promise<void> {
-    const file = entryFile(root, 'generic');
+    const framework = detectFramework(root);
+    const file = entryFile(root, framework);
     if (!file) { throw new Error('Profil edilecek Python dosyası bulunamadı.'); }
-    let result: string;
-    try {
-        result = await run(venvPython(root), ['-m', 'cProfile', '-s', 'cumulative', file], root, 300000);
-    } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        if (!message.includes('ncalls')) { throw error; }
-        result = message;
+    if (framework !== 'generic') {
+        const choice = await vscode.window.showWarningMessage(
+            `Bu proje ${framework} olarak algılandı. Profil çalıştırılırken sunucu başlayabilir ve işlem uzun sürebilir. Yine de profillensin mi?`,
+            { modal: true }, 'Yine de profille', 'İptal'
+        );
+        if (choice !== 'Yine de profille') { return; }
     }
+    let result = '';
+    await vscode.window.withProgress({
+        location: vscode.ProgressLocation.Notification,
+        title: '⚡ Performans profili çıkarılıyor...',
+        cancellable: false
+    }, async () => {
+        try {
+            result = await run(venvPython(root), ['-m', 'cProfile', '-s', 'cumulative', file], root, 300000);
+        } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            if (!message.includes('ncalls')) { throw error; }
+            result = message;
+        }
+    });
     const panel = vscode.window.createWebviewPanel(
         'pyotobaslatPerformans', '⚡ Performans Raporu', vscode.ViewColumn.One, { enableScripts: true }
     );
