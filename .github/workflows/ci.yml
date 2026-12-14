@@ -136,9 +136,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
-          name: PyOtoBaşlat v${{ steps.version.outputs.version }}
+          name: PyOto v${{ steps.version.outputs.version }}
           body: |
-            ## PyOtoBaşlat v${{ steps.version.outputs.version }}
+            ## PyOto v${{ steps.version.outputs.version }}
 
             ### Kurulum
             - **VS Code:** [Marketplace sayfası](https://marketplace.visualstudio.com/items?itemName=Lionapp1.pyotobaslat) üzerinden kurun.
